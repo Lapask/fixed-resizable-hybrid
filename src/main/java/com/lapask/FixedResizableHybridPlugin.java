@@ -32,6 +32,7 @@ import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import net.runelite.client.plugins.bank.BankSearch;
 import java.awt.*;
 import java.util.*;
 import java.util.List;
@@ -59,6 +60,9 @@ public class FixedResizableHybridPlugin extends Plugin
 
 	@Inject
 	private ClientThread clientThread;
+
+	@Inject
+	private BankSearch bankSearch;
 
 	@Inject
 	private OverlayManager overlayManager;
@@ -819,14 +823,10 @@ public class FixedResizableHybridPlugin extends Plugin
 		bank.setOriginalHeight(bankHeight);
 		bank.revalidateScroll();
 
-		if (justExpanded && bank.getOnLoadListener() != null)
+		if (justExpanded)
 		{
-			final Widget rebuildTarget = bank;
-			clientThread.invokeLater(() ->
-				client.createScriptEventBuilder(rebuildTarget.getOnLoadListener())
-					.setSource(rebuildTarget)
-					.build()
-					.run());
+			// Replaying the bank's on-load script clears the search retained after pressing Enter.
+			clientThread.invokeLater(bankSearch::layoutBank);
 		}
 	}
 
